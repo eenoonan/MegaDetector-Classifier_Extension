@@ -10,7 +10,7 @@ the layout the repo's Custom_Crop dataset reads.
 custom.py requires:   <dataset_root>/cropped_resized/test_annotations_cropped.csv
                       <dataset_root>/cropped_resized/<images>
 This script builds that layout for you. For each NAME=IMAGE_FOLDER it:
-  1. reads the eval annotation CSV (default: <IMAGE_FOLDER>/../../atest_annotations_cropped.csv,
+  1. reads the eval annotation CSV (default: path.parent.parent / "annot_eval_crops.csv,
      override with --ann),
   2. keeps the rows whose image file exists in IMAGE_FOLDER,
   3. hard-links (or copies) those images into
@@ -22,13 +22,13 @@ it is used as-is and nothing is staged.
 
 
 Example:
-    python run_predict.py \
+    python ./src/extension_scripts/run_predict.py \
         --base-config configs/config.yaml \
         --ckpt weights/<log_dir>/Plain/<your>.ckpt \
         --datasets siteA=/data/evalA siteB=/data/evalB siteC=/data/evalC \
         --out-dir eval_results
 
-    python run_predict.py \
+    python ./src/extension_scripts/run_predict.py \
         --base-config ./configs/config.yaml \
         --ckpt ./weights/Crop/Plain/Crop_Res18_plain_071824-0-epoch=01-valid_mac_acc=100.00-v1.ckpt \
         --datasets siteA=./data/gzgc_dataset/eval_crops/cropped_resized/baseline \
@@ -45,6 +45,8 @@ from pathlib import Path
 
 import pandas as pd
 import yaml
+
+os.chdir(Path(__file__).resolve().parents[2])  # src/extension_scripts -> src -> repo root
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
@@ -114,8 +116,8 @@ def main():
     ap.add_argument("--ckpt", required=True, type=Path)
     ap.add_argument("--datasets", required=True, nargs="+", help="name=/path/to/image/folder")
     ap.add_argument("--ann", type=Path, default=None,
-                    help="eval annotation CSV (default: <folder>/../../test_annotations_cropped.csv)")
-    ap.add_argument("--out-dir", default=Path("eval_results"), type=Path)
+                    help="eval annotation CSV (default: path.parent.parent / annot_eval_crops.csv)")
+    ap.add_argument("--out-dir", default=Path("./eval_results"), type=Path)
     ap.add_argument("--main", default="main.py")
     ap.add_argument("--gpus", default="cpu")
     ap.add_argument("--np-threads", default="4")
@@ -123,7 +125,7 @@ def main():
 
     if not args.ckpt.exists():
         sys.exit(f"Checkpoint not found: {args.ckpt.resolve()}\n"
-                 "Use a path relative to this folder (e.g. ./weights/...), not one "
+                 "Use a path relative to repo root (e.g. ./weights/...), not one "
                  "starting with a bare '/'.")
     args.ckpt = args.ckpt.resolve()
 

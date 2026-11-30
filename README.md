@@ -2,83 +2,63 @@
 ## A derivative inquiry into imagery elements driving classification
 ### STAT 5720 Final Project
 
-Project GitHub: 
+Project GitHub: https://github.com/eenoonan/MegaDetector-Classifier
 
 Note: This has been appended to the original README from the MegaDetector-Classifier repo README. 
 The original README content remains at the end of this document for historical and reference purposes.
 
-### Objective Summary
-The academic exercise objective is to take an existing code base and develop a novel application or extension.
-The objective of this project is to take a dataset not included in the available models and use it to train a model 
-based on the MegaDetector-Classifier code that will be used to examine a group of datasets that have been modified 
-to emphasize specific imagery characteristics in an effort to identify the significance of those characteristics to 
-the classification process and algorithm.
+### Objective
+The selected approach for this project is to take an existing code base and develop a novel application or extension.
+The objective of this project is to take an animal imagery dataset not included in the available models and use it to 
+train a model based on the MegaDetector-Classifier code that will be used to examine a group of datasets that have been 
+modified to emphasize specific imagery characteristics in an effort to understand the significance of those 
+characteristics to the classification process and algorithm.
 
 ### Project Summary 
-This effort used the MegaDetector-Classifier repo [1] to train a model using a data set of zebra and giraffe images taken 
-from a photographic animal census conducted at Nairobi National Park in Kenya in 2015 [2]. As the images from this dataset 
-included cropping coordinates for animals to align with the assigned classification and identification, the MegaDetector 
-identification and cropping tool was not implemented to generate cropped images. Half of the dataset was used to train 
-and test the model and the other half of the dataset was used to create three variations for evaluating the model's 
-classification performance with imagery modification. The variations were: baseline (no change), silhouette (only black
-outline on white background), and swatch (a computer extracted square of the selected animal's skin/fur pattern). 
+This effort used the classification model of the MegaDetector-Classifier repo [1] to train a model using a data set of 
+zebra and giraffe images taken from a photographic animal census conducted at Nairobi National Park in Kenya in 2015 [2]. 
+As the images from this dataset included cropping coordinates for animals to align with the assigned classification and 
+identification, the MegaDetector identification and cropping tool was not implemented to generate cropped images. Half 
+of the dataset was used to train and test the model and the other half of the dataset was used to create three 
+variations for evaluating the model's classification performance with imagery modification. The variations were: 
+baseline (no change), silhouette (only black outline on white background), and swatch (a computer extracted square of 
+the selected animal's skin/fur pattern). 
 
 ### Installation and Execution Instructions
 Follow the steps and example commands below to copy and run this code.
 
 1. git clone https://github.com/eenoonan/MegaDetector-Classifier
 
-2. Execute all steps in Jupyter notebook image_extract_process.ipynb
-    
-    This will download and unzip the Zebra and Giraffe data set as well as divide the set into two groups - 
-one for training, test, and validation, and one for investigating imagery characteristics. The cropped images 
-documented in the included annotations file will be extracted, binned, and documented in annotations files.
+2. Prepare image datasets: _python run_extension_prep.py_
+    - Downloads and unzips zebra and giraffe data set and documentation
+    - Crops images into individual animal images based on dataset image coordinates
+    - Divides dataset into two sets - one for model development, one for image characteristic investigation
+    - Generates two additional datasets from the investigation dataset - silhouettes and swatches
+    - Recreates the selected version of the investigation datasets based on provided annotation csv files
+    - Organizes images and annotations into file structure required by MegaDetector-Classifier
 
+3. Review configs/config.yaml to verify settings for dataset locations and balancing requirements
 
-3. If a small dataset is desired for checking that code is functioning, run make_dev_subset.py:
+4. Train model based on the training portion of the imagery dataset: _python main.py --config configs/config.yaml_
 
-    _python make_dev_subset_v1.py --src ./data/gzgc_dataset/dev_crops/cropped_resized --img-root ./data/gzgc_dataset/dev_crops/cropped_resized \
-    --dst ./data/gzgc_dataset/dev_crops_subset/cropped_resized --class-col classification --label-col label --layout flat \
-    --train-per-class 20 --val-per-class 8 --test-per-class 8_
+5. Note/copy checkpoint path and name
 
+6. Evaluate investigation datasets with trained model and generate metrics for classification performance:
+_python run_extension_post.py_
 
-4. Execute animal_batch.py to generate three datasets for imagery characteristic evaluations:
-
-    _python animal_batch.py --input ./data/gzgc_dataset/eval_crops/cropped_resized \
-    --annot ./data/gzgc_dataset/eval_crops/annot_eval_crop.csv --swatch-size 100 --erode 15_
-
-
-5. Review configs/config.yaml to verify settings for dataset locations and balancing requirements
-
-
-6. Execute main.py to train model based on the training portion of the imagery dataset:
-
-    _python main.py --config configs/config.yaml_
-
-
-7. Execute run_predict.py to evaluate desired datasets with trained model. Check/update checkpoint path and name.
-
-    _python run_predict.py  --base-config ./configs/config.yaml  --ckpt ./weights/Crop/Plain/\
-Crop_Res18_plain_071824-0-epoch=00-valid_mac_acc=100.00.ckpt  --datasets siteA=./data/gzgc_dataset/eval_crops/ cropped_resized/baseline \
-siteB=./data/gzgc_dataset/eval_crops/cropped_resized/sil siteC=./data/gzgc_dataset/eval_crops/cropped_resized/swatch \
-siteD=./data/gzgc_dataset/eval_crops/cropped_resized/bl_selected    \s
-siteE=./data/gzgc_dataset/eval_crops/cropped_resized/sil_selected siteF=./data/gzgc_dataset/eval_crops/cropped_resized/swatch_selected \
---out-dir ./eval_results_
-
-
-8. Execute find_missed.py to generate list of misclassified images for each dataset evaluated:
-    
-    _python find_misses.py --config eval_results/config_siteA.yaml \
---ckpt ./weights/Crop/Plain/Crop_Res18_plain_071824-0-epoch=00-valid_mac_acc=100.00.ckpt --name siteA_
-
-
-9. Execute plot_metrics.py to generate visual summaries of the classification performance for each dataset evaluated.
-    _python plot_metrics.py miss_results/predictions_siteA.csv miss_results/predictions_siteB.csv \
-miss_results/predictions_siteC.csv miss_results/predictions_siteD.csv miss_results/predictions_siteE.csv miss_results/predictions_siteF.csv_
+### Key Findings
+- The zebra and giraffe dataset is not considered complex and yields nearly 100% classification for the baseline version.
+- Silhouette classification appears to have a significant bias towards giraffes, suggesting that silhouette is 
+not a key factor in zebra classification. 
+- Swatch classification appears to contribute to classification for both classes, but further study is recommended to 
+understand how much of a zebra stripe pattern, in particular, needs to be captured to be useful. Image quality should be
+further investigated. 
 
 ### Limitations
-This code has been specifically tailored for the selected imagery dataset annotations and modifying those annotations to 
-satisfy the MegaDetector-Classifier annotation requirements. 
+This code has been specifically tailored to download and process the selected imagery dataset annotations, and to
+modify those annotations to satisfy the MegaDetector-Classifier annotation requirements. 
+Default model fine tune settings were applied and given the resulting performance on the selected dataset, additional 
+tuning was not attempted.
 
 ### References
 [1] @misc{hernandez2024pytorchwildlife,

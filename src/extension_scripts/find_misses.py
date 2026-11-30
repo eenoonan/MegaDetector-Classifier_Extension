@@ -1,7 +1,7 @@
 # find_misses.py
 """
 Per-image predictions for one dataset split, plus a folder of the misclassified
-images. Put this file next to main.py and run it from the same folder.
+images. This file can be run from anywhere: python src/extension_scripts/find_misses.py ...”
 
 It builds the same dataset/learner as main.py (so image transforms and class
 mapping match training), loads the checkpoint, and runs the images through
@@ -24,6 +24,7 @@ import argparse
 import shutil
 import sys
 from pathlib import Path
+import os
 
 import numpy as np
 import pandas as pd
@@ -32,8 +33,11 @@ import yaml
 from munch import Munch
 from PIL import Image
 
-from src import algorithms, datasets
+REPO_ROOT = Path(__file__).resolve().parents[2]  # src/extension_scripts -> src -> repo root
+sys.path.insert(0, str(REPO_ROOT))
+os.chdir(REPO_ROOT)
 
+from src import algorithms, datasets
 
 class ImageList(torch.utils.data.Dataset):
     def __init__(self, paths, transform):

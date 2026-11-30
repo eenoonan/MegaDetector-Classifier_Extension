@@ -17,7 +17,7 @@ Two classes: curves are for --positive (default: the class with the higher id).
 More than two: one-vs-rest curve per class.
 
 Example:
-    python plot_metrics.py miss_results/predictions_siteA.csv \
+    python ./src/extension_scripts/plot_metrics.py miss_results/predictions_siteA.csv \
         miss_results/predictions_siteB.csv miss_results/predictions_siteC.csv
 """
 import argparse
@@ -32,6 +32,7 @@ from sklearn.metrics import (average_precision_score, classification_report,
                              confusion_matrix, f1_score, precision_recall_curve,
                              roc_auc_score, roc_curve)
 
+REPO_ROOT = Path(__file__).resolve().parents[2]  # src/extension_scripts -> src -> repo root
 
 def load(path):
     df = pd.read_csv(path)
@@ -112,7 +113,7 @@ def plot_roc_pr(df, classes, pos, out_roc, out_pr, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("predictions", nargs="+", type=Path)
-    ap.add_argument("--out-dir", default=Path("plots"), type=Path)
+    ap.add_argument("--out-dir", default=Path(REPO_ROOT, "plots"), type=Path)
     ap.add_argument("--positive", default=None, help="positive class for two-class ROC/PR")
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)

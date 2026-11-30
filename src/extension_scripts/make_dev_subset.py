@@ -17,7 +17,7 @@ images, use them as --src with --no-sample and give --img-root as the folder
 that holds the original images.
 
 Example:
-    python make_dev_subset_v1.py --src ./data/gzgc_dataset/dev_crops/cropped_resized --img-root ./data/gzgc_dataset/dev_crops/cropped_resized \
+    python ./src/extension_scripts/make_dev_subset.py --src ./data/gzgc_dataset/dev_crops/cropped_resized --img-root ./data/gzgc_dataset/dev_crops/cropped_resized \
     --dst ./data/gzgc_dataset/dev_crops_subset/cropped_resized --class-col classification --label-col label --layout flat \
     --train-per-class 20 --val-per-class 8 --test-per-class 8
 """
@@ -26,9 +26,11 @@ import re
 import shutil
 import sys
 from pathlib import Path
+import os
 
 import pandas as pd
 
+os.chdir(Path(__file__).resolve().parents[2])  # src/extension_scripts -> src -> repo root
 
 def safe_name(s):
     return re.sub(r"[^\w\-.]+", "_", str(s)).strip("_")

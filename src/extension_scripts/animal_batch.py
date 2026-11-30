@@ -6,13 +6,13 @@ Install:
     pip install rembg onnxruntime opencv-python pillow numpy
 
 Usage:
-    python animal_batch.py --input ./path/to/cropped_images
-    python animal_batch.py --input ./path/to/cropped_images --swatch-size 512 --erode 15
+    python ./src/extension_scripts/animal_batch.py --input ./path/to/cropped_images
+    python ./src/extension_scripts/animal_batch.py --input ./path/to/cropped_images --swatch-size 512 --erode 15
 
-    python animal_batch.py --input ./data/gzgc_dataset/eval_crops/cropped_resized \
-    --annot ./data/gzgc_dataset/eval_crops/annot_eval_crop.csv --swatch-size 100 --erode 15
+    python ./src/extension_scripts/animal_batch.py --input ./data/gzgc_dataset/eval_crops/cropped_resized \
+    --annot ./data/gzgc_dataset/eval_crops/annot_eval_crops.csv --swatch-size 100 --erode 15
 
-Outputs go under --output (default: ./data/gzgc_dataset/eval_crops/cropped_resized), in three folders.
+Outputs go under --output (default: <repo root>/data/gzgc_dataset/eval_crops/cropped_resized), in three folders.
 For an input "lion.jpg":
     baseline/lion.jpg   copy of the original cropped image
     sil/lion.png        black animal on white background
@@ -30,6 +30,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from rembg import new_session, remove
 
+REPO_ROOT = Path(__file__).resolve().parents[2]  # src/extension_scripts -> src -> root
 
 def get_mask(img: Image.Image, session) -> np.ndarray | None:
     """Return a clean binary mask (255 = animal) using background removal."""
@@ -156,7 +157,7 @@ def write_annotations(annot_path, folder, produced, forced_col=None, path_col="p
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, type=Path)
-    ap.add_argument("--output", type=Path, default=Path("./data/gzgc_dataset/eval_crops/cropped_resized"),
+    ap.add_argument("--output", type=Path, default=Path(REPO_ROOT, "data/gzgc_dataset/eval_crops/cropped_resized"),
                     help="parent folder that will hold baseline/, sil/ and swatch/")
     ap.add_argument("--annot", type=Path, default=None,
                     help="path to annot_eval_crops.csv; a matching CSV is written to each folder")

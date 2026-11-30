@@ -10,7 +10,7 @@ to the *_selected folder, keeping only rows whose image is actually in that
 selected folder. Header, columns and delimiter (tab or comma) are preserved.
 
 Usage:
-    python filter_selected_annotations.py --root path/to/cropped_resized
+    python src/extension_scripts/filter_selected_annotations.py --root path/to/cropped_resized
 
 Folder layout expected under --root:
     baseline/       test_annotations_cropped.csv
@@ -28,6 +28,8 @@ Optional:
 import argparse
 import csv
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]  # src/extension_scripts -> src -> repo root
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 PAIRS = [("baseline", "bl_selected"),("sil", "sil_selected"), ("swatch", "swatch_selected")]
@@ -96,7 +98,7 @@ def filter_csv(src_csv: Path, selected_dir: Path, forced_col=None,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", type=Path, default=Path("."),
+    ap.add_argument("--root", type=Path, default=REPO_ROOT / "data/gzgc_dataset/eval_crops/cropped_resized",
                     help="folder containing sil, sil_selected, swatch, swatch_selected")
     ap.add_argument("--csv-name", default="test_annotations_cropped.csv")
     ap.add_argument("--filename-col", default=None)
