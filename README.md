@@ -129,7 +129,7 @@ Community Data License Agreement (permissive variant)
 (https://cdla.dev/permissive-1-0/)
 
 
-See original README content below.
+See original MegaDetector-Classifier README content below.
 ____________________________________________________________
 
 # MegaDetector-Classifier
