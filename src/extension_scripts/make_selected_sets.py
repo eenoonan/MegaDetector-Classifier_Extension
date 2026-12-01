@@ -1,11 +1,15 @@
 """
 Copy the images listed in the "selected" annotation CSVs into their own folders.
 
-For each site (bl, sil, swatch) it:
-  1. reads <annot-dir>/<prefix>_selected_test_annotations_cropped.csv
-  2. finds the matching images in the source folder (baseline / sil / swatch)
-  3. copies them into a new folder  <prefix>_selected  (next to the source folder)
-  4. writes the CSV into that folder as test_annotations_cropped.csv, keeping
+For each dataset (bl, sil, swatch) it:
+  1. copies the (bl / sil / swatch)_selected_test_annotations_cropped.csv file from the
+     ref_file folder into the appropriate data directory (<annot-dir>) to identify images
+     to be loaded for the selected dataset. If the file is missing or different, it will
+     be overwritten.
+  2. reads <annot-dir>/<prefix>_selected_test_annotations_cropped.csv
+  3. finds the matching images in the source folder (baseline / sil / swatch)
+  4. copies them into a new folder  <prefix>_selected  (next to the source folder)
+  5. writes the CSV into that folder as test_annotations_cropped.csv, keeping
      only rows whose image was found, with `path` set to the copied filename
 
 Source folders are looked for in <eval-root>/<folder> and
@@ -19,6 +23,7 @@ Run from the MegaDetector-Classifier folder:
 
 """
 import argparse
+import filecmp
 import shutil
 import sys
 from pathlib import Path
@@ -27,6 +32,31 @@ import pandas as pd
 
 SITES = {"bl": "baseline", "sil": "sil", "swatch": "swatch"}
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+
+
+def stage_annotation(prefix, ref_dir, annot_dir, dry_run)
+    """ Copy <prefix>_selected_test_annotations_cropped.csv from ref_dir into
+    annot_dir (the repo-tracked copy is the source of truth) and return the
+    path the rest of the script should read, or None if it isn't anywhere.
+    """
+    name = f"{prefix}_selected_test_annotations_cropped.csv"
+    ref, dst = ref_dir / name, annot_dir / name
+    if ref.exists():
+        if dst.exists() and filecmp.cmp(ref, dst, shallow = False):
+            print(f" annotation CSV already exists in {annot_dir}")
+            return dst
+        verb = "replace differing" if dst.exists() else "copy"
+        if dry_run:
+            print(f" would {verb} {dst} from {ref}")
+            return ref
+        annot_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ref, dst)
+        print(f" {verb}: {ref} -> {dst}")
+        return dst
+    if dst.exists():
+        print(f" {name} not found in {ref_dir}; using existing {dst}")
+        return dst
+    return None
 
 
 def find_source_dir(eval_root, folder):
@@ -60,6 +90,8 @@ def match(fn, by_name, by_stem, stems):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--ref-dir", type=Path, default=Path("ref_files"),
+                    help="folder tracked in the repo that holds the selected-annotation CSVs")
     ap.add_argument("--annot-dir", type=Path, default=Path("data/gzgc_selected_annot"))
     ap.add_argument("--eval-root", type=Path, default=Path("data/gzgc_dataset/eval_crops"))
     ap.add_argument("--dest-root", type=Path, default=None,
@@ -69,9 +101,10 @@ def main():
 
     for prefix, folder in SITES.items():
         print(f"\n=== {prefix} ({folder}) ===")
-        csv_in = args.annot_dir / f"{prefix}_selected_test_annotations_cropped.csv"
-        if not csv_in.exists():
-            print(f"  [skip] {csv_in} not found")
+        csv_in = stage_annotation(prefix, args.ref_dir, args.annot_dir, args.dry_run)
+        if csv_in is None:
+            print(f"  [skip] {prefix}_selected_test_annotations_cropped.csv not found in "
+                  f"{args.ref_dir} or {args.annot_dir}")
             continue
         src_dir = find_source_dir(args.eval_root, folder)
         if src_dir is None:
