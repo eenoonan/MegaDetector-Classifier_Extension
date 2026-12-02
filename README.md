@@ -2,7 +2,7 @@
 ## A derivative inquiry into imagery elements driving classification
 ### STAT 5720 Final Project
 
-Project GitHub: https://github.com/eenoonan/MegaDetector-Classifier
+Project GitHub: https://github.com/eenoonan/MegaDetector-Classifier_Extension
 
 Note: This has been appended to the original README from the MegaDetector-Classifier repo README. 
 The original README content remains at the end of this document for historical and reference purposes.
@@ -27,9 +27,13 @@ the selected animal's skin/fur pattern).
 ### Installation and Execution Instructions
 Follow the steps and example commands below to copy and run this code.
 
-1. git clone https://github.com/eenoonan/MegaDetector-Classifier
+1. git clone https://github.com/eenoonan/MegaDetector-Classifier_Extension
 
-2. Prepare image datasets: _python run_extension_prep.py_
+2. Install required software packages: 
+   - Change to MegaDetector-Classifier_Extension directory
+   - Run _pip install -r requirements.txt_
+
+3. Prepare image datasets: _python run_extension_prep.py_
     - Downloads and unzips zebra and giraffe data set and documentation
     - Crops images into individual animal images based on dataset image coordinates
     - Divides dataset into two sets - one for model development, one for image characteristic investigation
@@ -37,13 +41,13 @@ Follow the steps and example commands below to copy and run this code.
     - Recreates the selected version of the investigation datasets based on provided annotation csv files
     - Organizes images and annotations into file structure required by MegaDetector-Classifier
 
-3. Review configs/config.yaml to verify settings for dataset locations and balancing requirements
+4. Review configs/config.yaml to verify settings for dataset locations and balancing requirements
 
-4. Train model based on the training portion of the imagery dataset: _python main.py --config configs/config.yaml_
+5. Train model based on the training portion of the imagery dataset: _python main.py --config configs/config.yaml_
 
-5. Note/copy checkpoint path and name
+6. Note/copy checkpoint path and name
 
-6. Evaluate investigation datasets with trained model and generate metrics for classification performance:
+7. Evaluate investigation datasets with trained model and generate metrics for classification performance:
 _python run_extension_post.py_
 
 ### Key Findings

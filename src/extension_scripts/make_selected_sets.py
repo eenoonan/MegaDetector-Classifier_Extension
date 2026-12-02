@@ -34,7 +34,7 @@ SITES = {"bl": "baseline", "sil": "sil", "swatch": "swatch"}
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
 
-def stage_annotation(prefix, ref_dir, annot_dir, dry_run)
+def stage_annotation(prefix, ref_dir, annot_dir, dry_run):
     """ Copy <prefix>_selected_test_annotations_cropped.csv from ref_dir into
     annot_dir (the repo-tracked copy is the source of truth) and return the
     path the rest of the script should read, or None if it isn't anywhere.
